@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,7 +13,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.7 }
       - run: cd SOS && gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SOS-apk
-          path: SOS/app/build/outputs/apk/debug/*.apk
+      - run: cp SOS/app/build/outputs/apk/debug/app-debug.apk EmergencyContact.apk
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v${{ github.run_number }} EmergencyContact.apk --title "Emergency Contact v${{ github.run_number }}" --notes "Debug build"
